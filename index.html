@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ejderha Avcısı</title>
+<meta name="claude:search" content="Ejderha Avcısı: mobil uyumlu ejderha evcilleştirme ve sıra tabanlı savaş RPG oyunu. 5 bölge, boss savaşları, arena, yetenek ağacı, ekipman, barınak ve otomatik kayıt. Pokémon ve canavar evcilleştirme oyunlarına benzer, koyu ve açık tema destekli.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3efe6;--card:#fff;--tx:#231f1a;--mu:#6b6459;--ac:#d9562b;--ok:#3a9d4f;--bd:#ddd5c4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131a;--card:#221f2b;--tx:#f1ece2;--mu:#a29bb0;--ac:#ff7a45;--ok:#5ed16a;--bd:#363244;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131a;--card:#221f2b;--tx:#f1ece2;--mu:#a29bb0;--ac:#ff7a45;--ok:#5ed16a;--bd:#363244;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;background:var(--ac);color:#fff;width:100%;margin-top:8px}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}button:disabled{opacity:.4}
+button.sm{width:auto;flex:1;margin:0;padding:10px}
+.nav{display:flex;gap:6px;margin-bottom:10px}.nav button{margin:0;padding:10px 4px}.nav .on{background:var(--ac);color:#fff;border:0}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.big{font-size:64px;text-align:center;margin:6px}.mu{color:var(--mu);font-size:13px}
+#log{font-size:13px;color:var(--mu);min-height:60px}#log div{margin:2px 0}
+.tb{position:relative;height:30px;background:var(--bd);border-radius:8px;margin:12px 0}.zn{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.7;border-radius:8px}.mk{position:absolute;top:-4px;width:6px;height:38px;background:var(--tx);border-radius:3px}
+.dr{padding:10px;border:2px solid var(--bd);border-radius:10px;margin-top:8px}.dr.on{border-color:var(--ac)}
+.chip{padding:6px 10px;border:2px solid var(--bd);border-radius:20px;font-size:13px}.chip.on{border-color:var(--ac)}
+@keyframes fl{50%{transform:translateY(-6px)}}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes hit{0%{transform:scale(1)}30%{transform:scale(1.3) rotate(-10deg);filter:brightness(2)}100%{transform:scale(1)}}
+.big{animation:fl 2.4s ease-in-out infinite}.big.hit{animation:hit .35s}body.shake{animation:shk .25s}.pd{animation:fl 2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div class="card row"><b>🐉 Ejderha Avcısı</b><span class="mu" id="top"></span><button class="g" id="snd" onclick="togM()" style="width:auto;margin:0;padding:6px 10px">🔊</button></div>
+<div id="nav"></div><div id="view"></div><div class="card" id="log"></div>
+<script>
+const EL={ates:['Ateş','🔥'],buz:['Buz','❄️'],orman:['Orman','🌿'],firtina:['Fırtına','⚡'],golge:['Gölge','🌑']};
+const RN=['Sıradan','Nadir','Destansı','Efsanevi'],RC=['#8a8a8a','#3b9bff','#b06bff','#ffb020'];
+const RG=[
+{n:'Orman Çayırı',e:'🌳',el:'orman',an:[['Kurt','🐺','ates'],['Yaban Domuzu','🐗','orman'],['Ayı','🐻','buz']],b:['Dev Ayı','🐻','ates']},
+{n:'Buzul Vadisi',e:'🏔️',el:'buz',an:[['Kutup Tilkisi','🦊','ates'],['Mamut','🦣','firtina'],['Kar Leoparı','🐆','orman']],b:['Buz Devi','🦣','ates']},
+{n:'Kızıl Çöl',e:'🏜️',el:'ates',an:[['Akrep','🦂','buz'],['Çöl Yılanı','🐍','firtina'],['Kertenkele','🦎','orman']],b:['Dev Akrep','🦂','buz']},
+{n:'Fırtına Zirvesi',e:'⛈️',el:'firtina',an:[['Kartal','🦅','buz'],['Dağ Keçisi','🐐','ates'],['Boğa','🐂','golge']],b:['Gök Kartalı','🦅','orman']},
+{n:'Gölge Mağarası',e:'🕳️',el:'golge',an:[['Yarasa','🦇','ates'],['Örümcek','🕷️','firtina'],['Gölge Kurdu','🐺','buz']],b:['Gölge Aslanı','🦁','buz']}];
+const NM=['Közer','Frostil','Yeşilpençe','Şimşek','Alev','Kırağı','Dikenli','Gökgürül','Kıvılcım','Sisli'];
+const GR=[['Eyer','🪢','saldırı +%6'],['Zırh','🛡️','can +%8'],['Tılsım','📿','kritik +%4']];
+let S={g:30,f:5,pl:1,px:0,sp:0,sk:{t:0,w:0,x:0},gr:[0,0,0],dr:[],act:0,reg:0,boss:[0,0,0,0,0],rw:[0,0,0,0,0],last:Date.now(),w:0,best:0},mode='home',tab='home',B=null,T=null,logs=[],rs=0;
+try{const q=localStorage.getItem('ejd2');if(q)Object.assign(S,JSON.parse(q))}catch(e){}
+const $=id=>document.getElementById(id),rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const save=()=>{try{localStorage.setItem('ejd2',JSON.stringify(S))}catch(e){}};
+let AC=null,mute=false,mt=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,ty,v,t0,sl){const c=ac();if(!c||mute)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(t0||0);o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d)}
+const SN={hit:()=>tone(220,.15,'sawtooth',.1,0,60),fire:()=>{tone(180,.5,'sawtooth',.1,0,40);tone(90,.5,'square',.06,0,30)},ehit:()=>{tone(120,.2,'square',.1,0,50);navigator.vibrate&&navigator.vibrate(40)},lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.15,'triangle',.1,i*.1)),win:()=>[392,523,659,784].forEach((f,i)=>tone(f,.2,'square',.07,i*.12)),lose:()=>[330,262,196,147].forEach((f,i)=>tone(f,.3,'triangle',.1,i*.2)),ok:()=>[600,900,1200].forEach((f,i)=>tone(f,.12,'sine',.1,i*.08)),miss:()=>tone(200,.2,'sawtooth',.07,0,100)};
+const FX={'⚔':['hit','.big'],'🔥':['fire','.big'],'✨':['fire','.big'],'⚡':['hit','.big'],'💢':['ehit','body'],'⭐':['lvl'],'🏆':['win'],'🎉':['ok'],'💀':['lose'],'😵':['lose'],'Kaçırdın':['miss'],'🔓':['ok']};
+function fxs(t){for(const k in FX)if(t.startsWith(k)){const [s,sel]=FX[k];SN[s]();if(sel)setTimeout(()=>{const b=sel==='body',e=b?document.body:document.querySelector(sel),c=b?'shake':'hit';if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)},40);return}}
+function music(){clearInterval(mt);const N=[262,330,392,330,294,349,440,349];let i=0;mt=setInterval(()=>{tone(N[i%8]*(mode==='battle'?1:.5),.4,'triangle',.03);i++},450)}
+function togM(){mute=!mute;$('snd').textContent=mute?'🔇':'🔊'}
+const stg=d=>d.l<5?[1,'Yavru','🐲']:d.l<10?[1.25,'Genç','🐉']:d.l<15?[1.55,'Yetişkin','🐉']:[2,'Efsanevi evre','👑'];
+const rm=d=>1+d.r*.12,mhp=d=>Math.round((28+d.l*8)*rm(d)*stg(d)[0]*(1+.08*S.gr[1])),atk=d=>Math.round((6+d.l*2)*rm(d)*stg(d)[0]*(1+.06*S.gr[0])),need=d=>d.l*20;
+const maxU=()=>Math.min(4,S.boss.filter(x=>x).length),team=()=>S.dr.filter(d=>d.t);
+const bar=(v,m)=>'<div class="bar"><i style="width:'+Math.max(0,v/m*100)+'%"></i></div>';
+const EC={ates:['#e8552b','#ffb347'],buz:['#4fc3f7','#e1f5fe'],orman:['#4caf50','#c5e1a5'],firtina:['#7e57c2','#ffe082'],golge:['#4a4260','#b388ff']};
+function dsv(d,s){const[c,l]=EC[d.el],k=d.l<5?0:d.l<10?1:d.l<15?2:3,w=12+k*9,h=k>1?'<path d="M36 30 L32 14 L42 26Z M46 26 L54 12 L52 29Z" fill="'+l+'"/>':'<path d="M34 28 L31 19 L40 26Z M46 26 L51 18 L50 28Z" fill="'+l+'"/>';
+ return '<svg viewBox="0 0 100 100" width="'+s+'" height="'+s+'" style="display:inline-block;vertical-align:middle'+(d.r>2?';filter:drop-shadow(0 0 5px gold)':'')+'"><path d="M50 58 L'+(50-w-14)+' '+(38-k*5)+' L'+(50-w)+' 70Z" fill="'+l+'"/><path d="M50 58 L'+(50+w+14)+' '+(38-k*5)+' L'+(50+w)+' 70Z" fill="'+l+'"/><path d="M62 72 Q92 78 90 48 Q82 68 62 64Z" fill="'+c+'"/><ellipse cx="50" cy="64" rx="21" ry="18" fill="'+c+'"/><ellipse cx="50" cy="70" rx="11" ry="10" fill="'+l+'"/><circle cx="42" cy="40" r="15" fill="'+c+'"/><ellipse cx="32" cy="46" rx="8" ry="5" fill="'+c+'"/>'+h+'<circle cx="38" cy="37" r="3.5" fill="#fff"/><circle cx="37" cy="37" r="1.8" fill="#111"/><circle cx="30" cy="45" r="1" fill="#111"/></svg>'}
+function log(t){fxs(t);logs.unshift(t);logs=logs.slice(0,6);$('log').innerHTML=logs.map(x=>'<div>'+x+'</div>').join('')}
+function gain(d,x){d.xp+=x;while(d.xp>=need(d)){d.xp-=need(d);d.l++;d.hp=mhp(d);log('⭐ '+d.n+' Sv '+d.l+([5,10,15].includes(d.l)?' — evrim geçirdi: '+stg(d)[1]+'!':'!'))}}
+function pgain(x){S.px+=x;while(S.px>=S.pl*40){S.px-=S.pl*40;S.pl++;S.sp++;log('🌟 Oyuncu Sv '+S.pl+'! +1 yetenek puanı')}}
+function avail(){const m=Math.min(480,(Date.now()-S.last)/60000),n=S.dr.filter(d=>!d.t).length;return[Math.floor(m/2)*n,Math.floor(m/4)*n]}
+function collect(){const[f,g]=avail();if(f+g){S.f+=f;S.g+=g;log('🏕️ Barınaktan +'+f+' 🍖, +'+g+' 🪙 topladın.')}S.last=Date.now()}
+function R(){save();$('top').textContent='🪙'+S.g+' 🍖'+S.f+' Sv'+S.pl;
+ $('nav').innerHTML=mode==='home'?'<div class="nav">'+[['home','🏠'],['dr','🐉'],['sk','🌟'],['shop','🛒']].map(([k,i])=>'<button class="g '+(tab===k?'on':'')+'" onclick="tab=\''+k+'\';R()">'+i+'</button>').join('')+'</div>':'';
+ $('view').innerHTML=mode==='home'?V[tab]():mode==='tame'?VT():VB()}
+const V={
+home(){const ri=S.reg,r=RG[ri],mu=maxU(),[af,ag]=avail();
+ let h='<div class="card"><div class="row"><b>'+r.e+' '+r.n+'</b><span class="mu">Zafer: '+S.rw[ri]+'</span></div><div class="row" style="margin-top:8px">'+RG.map((q,i)=>'<button class="g sm" '+(i>mu?'disabled':'')+' onclick="S.reg='+i+';R()">'+(i>mu?'🔒':q.e)+'</button>').join('')+'</div></div><button onclick="explore()">🧭 Keşfet</button>';
+ if(!S.boss[ri])h+='<button class="g" '+(S.rw[ri]<5?'disabled':'')+' onclick="startBattle('+ri+',1)">👑 Boss: '+r.b[0]+(S.rw[ri]<5?' ('+S.rw[ri]+'/5 zafer)':'')+'</button>';
+ else h+='<p class="mu" style="text-align:center">✅ '+r.b[0]+' yenildi</p>';
+ return h+'<button class="g" onclick="startBattle(-1,0,{w:1,g:0})">🏟️ Arena (rekor: '+S.best+' dalga)</button><button class="g" onclick="rest()">🏕️ Dinlen (hepsini iyileştir)</button><button class="g" '+(af+ag?'':'disabled')+' onclick="collect();R()">📦 Barınaktan topla: '+af+' 🍖 '+ag+' 🪙</button>'},
+dr(){let h='<div class="mu">Takım en çok 3 ejderha. Takım dışındakiler barınakta yem ve altın üretir. Bağ 20: Özel, bağ 50: Nefes açılır.</div>';
+ if(!S.dr.length)h+='<p class="mu">Henüz ejderhan yok. Keşfe çık!</p>';
+ S.dr.forEach((d,i)=>{h+='<div class="dr '+(d.t?'on':'')+'"><div class="row"><b>'+dsv(d,40)+' '+d.n+' '+EL[d.el][1]+'</b><span style="color:'+RC[d.r]+'">'+RN[d.r]+'</span></div><div class="mu">'+stg(d)[1]+' · Sv '+d.l+' · XP '+d.xp+'/'+need(d)+' · Bağ '+d.b+'<br>❤ '+d.hp+'/'+mhp(d)+' · ⚔ '+atk(d)+'</div><div class="row"><button class="g sm" onclick="tt('+i+')">'+(d.t?'Takımdan çıkar':'Takıma al')+'</button><button class="g sm" '+(S.f<1?'disabled':'')+' onclick="feed('+i+')">🍖 Besle</button></div></div>'});return h},
+sk(){const I=[['t','🥚 Evcilleştirici','Evcilleştirme alanı geniş, daha çok deneme, nadir ejderha şansı'],['w','⚔️ Savaşçı','Verilen hasar +%8 / seviye'],['x','🧭 Kaşif','Altın +%10 / seviye, barınak üretimi']];
+ let h='<div class="card"><b>Yetenek puanı: '+S.sp+'</b> <span class="mu">(her oyuncu seviyesinde +1) · XP '+S.px+'/'+S.pl*40+'</span></div>';
+ I.forEach(([k,n,t])=>{h+='<div class="card"><div class="row"><b>'+n+'</b><span>'+S.sk[k]+'/5</span></div><div class="mu">'+t+'</div><button '+(S.sp<1||S.sk[k]>=5?'disabled':'')+' onclick="S.sk.'+k+'++;S.sp--;R()">Yükselt</button></div>'});
+ return h+'<button class="g" onclick="reset()">'+(rs?'Emin misin? Tüm ilerleme silinir':'Oyunu sıfırla')+'</button>'},
+shop(){let h='<div class="card"><b>🍖 Yem</b><div class="mu">3 yem = 15 🪙</div><button '+(S.g<15?'disabled':'')+' onclick="S.g-=15;S.f+=3;R()">Satın al</button></div>';
+ GR.forEach(([n,i,t],k)=>{const c=40*(S.gr[k]+1);h+='<div class="card"><div class="row"><b>'+i+' '+n+'</b><span>Sv '+S.gr[k]+'/8</span></div><div class="mu">Seviye başına '+t+'</div><button '+(S.g<c||S.gr[k]>=8?'disabled':'')+' onclick="S.g-='+c+';S.gr['+k+']++;R()">Geliştir ('+c+' 🪙)</button></div>'});return h}};
+function reset(){if(!rs){rs=1;return R()}try{localStorage.removeItem('ejd2')}catch(e){}location.reload()}
+function rest(){S.dr.forEach(d=>{d.hp=mhp(d);d.c1=d.c2=0});log('🏕️ Ejderhaların dinlendi.');R()}
+function feed(i){const d=S.dr[i];S.f--;d.b=Math.min(100,d.b+5);gain(d,12);R()}
+function tt(i){const d=S.dr[i];collect();if(d.t){if(team().length>1)d.t=0}else if(team().length<3)d.t=1;S.act=S.dr.findIndex(x=>x.t);R()}
+function explore(){const ri=S.reg;
+ if(S.dr.length&&!team().some(d=>d.hp>0)){log('Tüm ejderhaların yaralı. Önce dinlen!');return R()}
+ if(!S.dr.length||(S.dr.length<8&&Math.random()<.3)){const x=Math.random()-.03*S.sk.t,r=x<.06?2:x<.3?1:0,ks=Object.keys(EL);startTame(r,Math.random()<.6?RG[ri].el:ks[rnd(0,4)])}
+ else startBattle(ri,0)}
+function startTame(r,el){clearInterval(T&&T.t);mode='tame';const k=S.sk.t;T={r,el,tries:3+Math.floor(k/2),z:rnd(15,55),w:Math.max(10,26-r*5+k*4),p:0,dir:1,sp:1.4+r*.5};log('🥚 Bir ejderha yuvası buldun! ('+RN[r]+')');R();T.t=setInterval(()=>{T.p+=T.dir*T.sp;if(T.p>=96||T.p<=0)T.dir*=-1;const m=$('mk');if(m)m.style.left=T.p+'%'},16)}
+function VT(){return '<div class="card"><div class="big">🥚</div><p style="text-align:center"><b style="color:'+RC[T.r]+'">'+RN[T.r]+'</b> bir yumurta. İşaret yeşil bölgedeyken dokun!<br><span class="mu">Kalan deneme: '+T.tries+'</span></p><div class="tb"><div class="zn" style="left:'+T.z+'%;width:'+T.w+'%"></div><div class="mk" id="mk"></div></div><button onclick="tap()">DOKUN!</button></div>'}
+function tap(){if(T.p>=T.z&&T.p<=T.z+T.w){clearInterval(T.t);const d={n:NM[rnd(0,9)],el:T.el,r:T.r,l:1,xp:0,b:10,c1:0,c2:0,t:team().length<3?1:0,hp:1};d.hp=mhp(d);S.dr.push(d);if(S.f>0)S.f--;S.act=S.dr.findIndex(x=>x.t);log('🎉 '+d.n+' ('+EL[d.el][0]+', '+RN[d.r]+') seninle bağ kurdu!');mode='home'}
+ else{T.tries--;log('Kaçırdın!');if(T.tries<=0){clearInterval(T.t);log('Yavru ejderha kaçtı...');mode='home'}}R()}
+function mk(ri,boss,ar){const p=boss?RG[ri].b:RG[ri].an[rnd(0,2)],f=ar?1+ar.w*.12:1+Math.min(S.rw[ri],10)*.04,hp=Math.round((30+ri*32)*f*(boss?2.6:1));
+ B={a:{n:p[0],e:p[1],w:p[2],atk:Math.round((5+ri*4.2)*f*(boss?1.3:1))},hp,mx:hp,ri,boss,ar,lock:false,def:false,t:0,burn:0,bd:0,frz:0}}
+function startBattle(ri,boss,ar){const n=S.dr.findIndex(d=>d.t&&d.hp>0);if(n<0){log('Tüm ejderhaların yaralı. Önce dinlen!');return R()}
+ S.act=n;if(ri<0)ri=rnd(0,maxU());mk(ri,boss,ar);mode='battle';log('⚠️ '+(boss?'BOSS ':'Vahşi ')+B.a.n+' karşına çıktı!');R()}
+function VB(){const d=S.dr[S.act],a=B.a,lk=B.lock;
+ return '<div class="card"><div class="row"><span class="mu">'+(B.ar?'🏟️ Dalga '+B.ar.w:B.boss?'👑 BOSS':RG[B.ri].n)+'</span><span class="mu">Zayıf: '+EL[a.w][1]+' '+EL[a.w][0]+(B.burn>0?' 🔥':'')+(B.frz>0?' ❄️':'')+'</span></div><div class="big">'+a.e+'</div><div class="row"><b>'+a.n+'</b><span class="mu">'+B.hp+'/'+B.mx+'</span></div>'+bar(B.hp,B.mx)+'</div><div class="card"><div class="row" style="justify-content:flex-start;flex-wrap:wrap">'+S.dr.map((q,i)=>q.t?'<span class="chip '+(i===S.act?'on':'')+'" onclick="sw('+i+')">'+stg(q)[2]+' '+q.n+' '+(q.hp>0?q.hp:'✖')+'</span>':'').join('')+'</div><div class="pd" style="text-align:center">'+dsv(d,96)+'</div><div class="row" style="margin-top:8px"><b>'+d.n+' '+EL[d.el][1]+'</b><span class="mu">Sv '+d.l+' · ❤ '+d.hp+'/'+mhp(d)+' · Bağ '+d.b+'</span></div>'+bar(d.hp,mhp(d))
+ +'<button onclick="act(\'a\')" '+(lk?'disabled':'')+'>⚔️ Saldır</button><div class="row"><button class="sm" style="margin-top:8px" onclick="act(\'s\')" '+(lk||d.c1>0||d.b<20?'disabled':'')+'>✨ Özel'+(d.b<20?' (bağ 20)':d.c1>0?' ('+d.c1+')':'')+'</button><button class="sm" style="margin-top:8px" onclick="act(\'n\')" '+(lk||d.c2>0||d.b<50?'disabled':'')+'>🔥 Nefes'+(d.b<50?' (bağ 50)':d.c2>0?' ('+d.c2+')':'')+'</button></div><div class="row"><button class="g sm" style="margin-top:8px" onclick="act(\'d\')" '+(lk?'disabled':'')+'>🛡️ Savun</button><button class="g sm" style="margin-top:8px" onclick="flee()" '+(lk?'disabled':'')+'>'+(B.ar?'🏳️ Çekil':'🏃 Kaç')+'</button></div></div>'}
+function sw(i){if(B.lock||i===S.act||S.dr[i].hp<=0)return;B.lock=true;S.act=i;log('🔄 '+S.dr[i].n+' sahaya çıktı.');R();setTimeout(enemy,600)}
+function flee(){if(B.ar)return endArena();mode='home';log('🏃 Savaştan kaçtın.');R()}
+function endArena(){const w=B.ar.w-1;S.best=Math.max(S.best,w);log('🏟️ Arena bitti: '+w+' dalga, +'+B.ar.g+' 🪙');mode='home';R()}
+function act(t){if(B.lock)return;const d=S.dr[S.act],a=B.a;B.lock=true;B.def=false;d.c1=Math.max(0,d.c1-1);d.c2=Math.max(0,d.c2-1);
+ if(t==='d'){B.def=true;d.hp=Math.min(mhp(d),d.hp+Math.round(mhp(d)*.1));log('🛡️ '+d.n+' savunmaya geçti.')}
+ else{let m=t==='a'?1:t==='s'?1.3:2.6;if(t==='s')d.c1=3;if(t==='n')d.c2=5;
+  const cr=Math.random()<.05+.04*S.gr[2];if(cr)m*=1.6;if(d.el===a.w)m*=1.5;
+  const x=Math.round(atk(d)*m*(.85+Math.random()*.3)*(1+.08*S.sk.w));B.hp-=x;
+  log((t==='n'?'🔥 Nefes! ':t==='s'?'✨ Özel! ':'⚔️ ')+d.n+' '+x+' hasar verdi'+(cr?' (kritik!)':'')+(d.el===a.w?' (etkili!)':'')+'.');
+  if(t==='s'){const e=d.el;if(e==='ates'){B.burn=3;B.bd=Math.round(atk(d)*.25)}if(e==='buz')B.frz=1;if(e==='orman'){d.hp=Math.min(mhp(d),d.hp+Math.round(mhp(d)*.25))}if(e==='firtina'){const y=Math.round(atk(d)*.9);B.hp-=y;log('⚡ İkinci şimşek: '+y)}if(e==='golge'){d.hp=Math.min(mhp(d),d.hp+Math.round(x*.5))}}}
+ R();if(B.hp<=0){B.hp=0;return win()}setTimeout(enemy,600)}
+function enemy(){const a=B.a,d=S.dr[S.act];
+ if(B.burn>0){B.burn--;B.hp-=B.bd;log('🔥 '+a.n+' yanıyor: '+B.bd);if(B.hp<=0){B.hp=0;return win()}}
+ if(B.frz>0){B.frz--;log('❄️ '+a.n+' donmuş, saldıramadı.')}
+ else{B.t++;const m=B.boss&&B.t%3===0?2:1;let x=Math.round(a.atk*m*(.8+Math.random()*.5));if(B.def)x=Math.round(x/2);d.hp-=x;log('💢 '+a.n+(m>1?' güçlü saldırı yaptı! ':' ')+x+' hasar.');
+  if(d.hp<=0){d.hp=0;log('😵 '+d.n+' bayıldı!');const n=S.dr.findIndex(q=>q.t&&q.hp>0);if(n<0)return lose();S.act=n;log('Sıradaki: '+S.dr[n].n)}}
+ B.def=false;B.lock=false;R()}
+function win(){const ri=B.ri,k=B.boss?3:1,ar=B.ar,xp=Math.round((14+ri*7)*k*(ar?1+ar.w*.1:1)),g=Math.round((rnd(6,12)+ri*6)*k*(B.boss?1.5:1)*(1+.1*S.sk.x)*(ar?1.3:1));
+ S.g+=g;S.rw[ri]++;S.w++;if(Math.random()<.5)S.f++;
+ team().forEach(d=>{if(d.hp>0){gain(d,d===S.dr[S.act]?xp:Math.round(xp/2));d.b=Math.min(100,d.b+2)}});pgain(10+ri*4);
+ log('🏆 '+B.a.n+' yenildi! +'+xp+' XP, +'+g+' 🪙');const first=B.boss&&!S.boss[ri];if(first){S.boss[ri]=1;log(ri<4?'🔓 Yeni bölge açıldı: '+RG[ri+1].n:'👑 Tüm bölgeleri fethettin!')}
+ if(ar){ar.w++;ar.g+=g;mk(rnd(0,maxU()),0,ar);log('🏟️ Dalga '+ar.w);return R()}
+ mode='home';if(first&&ri===4){log('✨ Gölge Aslanı’nın yuvasında efsanevi bir yumurta var!');return startTame(3,'golge')}R()}
+function lose(){const ar=B.ar;if(ar){S.best=Math.max(S.best,ar.w-1);log('🏟️ Arena sona erdi: '+(ar.w-1)+' dalga.')}else{S.g=Math.floor(S.g/2);log('💀 Yenildin. Altınların yarısını kaybettin.')}
+ S.dr.forEach(d=>{d.hp=mhp(d);d.c1=d.c2=0});mode='home';R()}
+S.dr.forEach(d=>{if(d.c1==null)d.c1=d.c2=0});
+log('Hoş geldin! İlerlemen otomatik kaydedilir.');R();
+document.addEventListener('pointerdown',()=>{ac();music()},{once:true});
+</script>
+</body>
+</html>
